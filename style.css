@@ -68,6 +68,8 @@ legend{padding:0;margin-bottom:10px;font-weight:700}
 .tile.wrong{background:var(--bad);border-color:var(--bad-text)}
 .tile.dim{background:var(--panel-2);color:var(--muted)}
 .tile.dim .k{background:#0001}
+.why{margin:0;padding:4px 16px 16px;border-radius:var(--r);background:var(--panel)}
+.why .note{margin-top:10px}
 .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-height:48px}
 .verdict{font-weight:700;font-size:18px}
 .verdict.ok{color:var(--ok-text)}.verdict.bad{color:var(--bad-text)}
@@ -102,6 +104,10 @@ details p{padding:12px 14px;border-radius:9px;background:var(--panel-2)}
 @media(max-width:640px){
   .play{padding:10px 12px 14px;gap:10px}
   .top{gap:10px}
+  .top.two{row-gap:4px}
+  .top.two .btn{order:-1}
+  .top.two .end{margin-left:auto}
+  .top.two::before{content:"";flex-basis:100%}
   .tiles{grid-template-columns:1fr;gap:8px}
   .tile{min-height:60px;padding:11px 12px;font-size:16px}
   .card{padding:18px 14px;min-height:130px}

@@ -139,8 +139,8 @@
         radio('set', 'wrong', 'Câu từng làm sai', wrong.length ? `${wrong.length} câu` : 'Chưa có câu nào', !wrong.length))),
       cloBox,
       h('fieldset', null, h('legend', null, 'Chế độ'), h('div', { class: 'opts' },
-        radio('mode', 'practice', 'Luyện tập', 'Biết đúng hay sai ngay sau mỗi câu'),
-        radio('mode', 'exam', 'Thi thử', 'Nộp bài xong mới biết điểm'))),
+        radio('mode', 'practice', 'Luyện tập', 'Biết đúng sai và xem giải thích ngay sau mỗi câu'),
+        radio('mode', 'exam', 'Thi thử', 'Nộp bài xong mới biết điểm và xem giải thích'))),
       timeBox,
       h('fieldset', null, h('legend', null, 'Số câu'), h('div', { class: 'opts small' },
         [10, 20, 40, 60, 100].map(c => radio('count', c, `${c}`)), radio('count', 0, 'Tất cả'))),
@@ -172,15 +172,17 @@
     const scroll = app.querySelector('.nums')?.scrollTop || 0;
 
     const view = h('div', { class: 'play' },
-      h('div', { class: 'top' },
+      h('div', { class: practice ? 'top two' : 'top' },
         h('button', { class: 'btn', type: 'button', onclick: () => { persist(); renderHome(); } }, 'Thoát'),
         h('span', { class: 'stat' }, `Câu ${S.i + 1}/${total}`),
         h('span', { class: 'stat', id: 'time' }, timeText()),
-        practice ? [h('span', { class: 'stat ok push' }, `Đúng ${right}`), h('span', { class: 'stat bad' }, `Sai ${done - right}`), S.streak > 1 && h('span', { class: 'stat fire' }, `🔥 ${S.streak} câu liên tiếp`)]
+        practice ? [h('span', { class: 'stat ok push' }, `Đúng ${right}`), h('span', { class: 'stat bad' }, `Sai ${done - right}`), S.streak > 1 && h('span', { class: 'stat fire' }, `🔥 ${S.streak} câu liên tiếp`),
+             h('button', { class: 'btn end', type: 'button', onclick: finish, disabled: !done }, 'Kết thúc')]
           : h('span', { class: 'stat push' }, `Đã chọn ${done}/${total}`)),
       h('div', { class: 'bar' }, h('i', { style: `width:${done / total * 100}%` })),
       h('section', { class: 'card' }, h('p', { class: 'src' }, source(q)), title),
       h('div', { class: 'tiles' }, tiles),
+      locked && h('details', { class: 'why', open: true }, h('summary', null, 'Giải thích'), h('p', null, q.e), q.note && h('p', { class: 'note' }, `⚠ ${q.note}`)),
       asking && h('div', { class: 'ask' },
         h('p', null, done < total ? `Còn ${total - done} câu chưa chọn. Nộp bài luôn?` : 'Bạn đã chọn hết các câu. Nộp bài?'),
         h('button', { class: 'btn main', id: 'submit', type: 'button', onclick: finish }, 'Nộp bài'),
@@ -188,8 +190,7 @@
       h('div', { class: 'foot' },
         practice
           ? [locked && h('p', { class: 'verdict ' + (isRight(S.i) ? 'ok' : 'bad') }, isRight(S.i) ? 'Chính xác!' : 'Chưa đúng'),
-             h('button', { class: 'btn push', type: 'button', onclick: finish, disabled: !done }, 'Kết thúc'),
-             h('button', { class: 'btn main', id: 'next', type: 'button', disabled: !locked, onclick: next }, last ? 'Xem kết quả' : 'Câu tiếp')]
+             h('button', { class: 'btn main push', id: 'next', type: 'button', disabled: !locked, onclick: next }, last ? 'Xem kết quả' : 'Câu tiếp')]
           : [h('button', { class: 'btn', type: 'button', disabled: S.i === 0, onclick: () => go(S.i - 1) }, 'Câu trước'),
              h('button', { class: 'btn', type: 'button', disabled: last, onclick: () => go(S.i + 1) }, 'Câu tiếp'),
              !asking && h('button', { class: 'btn main push', type: 'button', onclick: ask }, 'Nộp bài')]),
@@ -203,7 +204,7 @@
     }
   }
 
-  // ---- Kết quả: giải thích chỉ có ở đây, bấm mới mở ----
+  // ---- Kết quả: giải thích gập sẵn, bấm mới mở ----
   function renderResult() {
     // Luyện tập kết thúc sớm: chỉ chấm các câu đã làm.
     const idx = S.items.map((_, i) => i).filter(i => S.mode === 'exam' || S.ans[i] != null);
@@ -249,7 +250,7 @@
     const k = e.key.toUpperCase();
     const pos = '1234'.includes(k) ? '1234'.indexOf(k) : L.indexOf(k);
     if (k.length === 1 && pos >= 0) { e.preventDefault(); choose(pos); }
-    else if (k === 'ARROWRIGHT' || (k === 'ENTER' && !e.target.closest('button'))) { e.preventDefault(); next(); }
+    else if (k === 'ARROWRIGHT' || (k === 'ENTER' && !e.target.closest('button,summary'))) { e.preventDefault(); next(); }
     else if (k === 'ARROWLEFT' && S.mode === 'exam') { e.preventDefault(); go(S.i - 1); }
   });
 
